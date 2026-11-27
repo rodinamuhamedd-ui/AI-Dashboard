@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة التنبؤ الذكي بتغير خط الشاطئ المصري — Master_AI_Dataset_verified30</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root, html[data-theme="dark"] {
+      --bg: #070706;
+      --card: #12110e;
+      --card-2: #181612;
+      --border: #2a2519;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --gold-border: rgba(212, 175, 55, 0.55);
+      --text: #f3efe6;
+      --muted: #a69f90;
+      --green: #16a34a;
+      --green-bg: rgba(22, 163, 74, 0.14);
+      --amber: #eab308;
+      --red: #ef4444;
+      --chart-grid: rgba(255, 255, 255, 0.06);
+      --chart-tick: #9ca3af;
+      --chart-legend: #e5e7eb;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f6f1e7;
+      --card: #fcf9f2;
+      --card-2: #f1e8d6;
+      --border: #dfd1b3;
+      --gold: #a67c1e;
+      --gold-soft: rgba(166, 124, 30, 0.14);
+      --gold-border: rgba(166, 124, 30, 0.55);
+      --text: #1c1917;
+      --muted: #57534e;
+      --green: #15803d;
+      --green-bg: rgba(21, 128, 61, 0.14);
+      --amber: #b45309;
+      --red: #dc2626;
+      --chart-grid: rgba(28, 25, 23, 0.08);
+      --chart-tick: #57534e;
+      --chart-legend: #1c1917;
+    }
+
+    html[lang="ar"] body { font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', Tahoma, Arial, sans-serif; }
+    html:not([lang="ar"]) body { font-family: 'Inter', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    bdi { unicode-bidi: isolate; direction: ltr; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 18px 20px 44px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .wrap { max-width: 1400px; margin: 0 auto; }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 22px;
+      margin-bottom: 16px;
+      direction: ltr;
+    }
+
+    .title-box { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .header-row.lang-ar .title-box { order: 2; direction: rtl; text-align: right; }
+    .header-row.lang-ar .controls-box { order: 1; direction: ltr; }
+    .header-row.lang-other .title-box { order: 1; direction: ltr; text-align: left; }
+    .header-row.lang-other .controls-box { order: 2; direction: ltr; }
+
+    .ipcc-tag {
+      background: rgba(22, 163, 74, 0.14);
+      border: 1px solid rgba(22, 163, 74, 0.35);
+      color: #4ade80;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    html[data-theme="light"] .ipcc-tag { color: #15803d; }
+
+    .brand-title h1 { font-size: 1.3rem; font-weight: 700; color: var(--text); line-height: 1.3; }
+    .brand-title p { font-size: 0.8rem; color: var(--muted); }
+
+    .controls-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .theme-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--gold-soft); border: 1px solid var(--gold-border);
+      color: var(--gold); display: grid; place-items: center; font-weight: 700; cursor: pointer;
+    }
+
+    .lang-picker { position: relative; display: inline-block; }
+
+    .lang-btn {
+      background: var(--card-2); color: var(--gold); border: 1px solid var(--gold-border);
+      border-radius: 999px; padding: 7px 14px; font-family: inherit; font-size: 0.85rem;
+      font-weight: 700; cursor: pointer; outline: none; min-width: 68px; text-align: center;
+    }
+
+    .lang-menu {
+      display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 165px;
+      background: var(--card); border: 1px solid var(--gold-border); border-radius: 12px;
+      padding: 6px; z-index: 50; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .lang-menu.open { display: block; }
+
+    .lang-option {
+      width: 100%; background: transparent; border: none; color: var(--text);
+      padding: 8px 10px; border-radius: 8px; font-family: inherit; font-size: 0.84rem;
+      font-weight: 600; text-align: left; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .lang-option:hover, .lang-option.active { background: var(--gold-soft); color: var(--gold); }
+
+    .rmsd-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .rmsd-pill {
+      background: var(--card-2); border: 1px solid var(--gold-border); color: var(--gold);
+      border-radius: 999px; padding: 6px 14px; font-size: 0.82rem; font-weight: 700;
+    }
+    .rmsd-tiny-note { font-size: 0.62rem; color: var(--muted); opacity: 0.68; line-height: 1.2; }
+
+    .regions-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 1050px) { .regions-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .regions-grid { grid-template-columns: 1fr; } }
+
+    .region-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px 15px; cursor: pointer; transition: border-color 0.2s, transform 0.15s;
+    }
+    .region-card.active { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold-soft); }
+    .region-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .region-name { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+    .region-sub { font-size: 0.73rem; color: var(--muted); }
+    .region-val { font-size: 1.02rem; font-weight: 700; color: var(--gold); }
+
+    .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    @media (max-width: 1050px) { .summary-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .summary-grid { grid-template-columns: 1fr; } }
+
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 15px 18px; min-height: 98px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .stat-lbl { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    .stat-num { font-size: 1.42rem; font-weight: 700; color: var(--gold); }
+
+    .hazard-pill {
+      display: inline-block; background: var(--green-bg); border: 1px solid rgba(22, 163, 74, 0.45);
+      color: #4ade80; font-weight: 700; font-size: 0.85rem; padding: 4px 14px; border-radius: 999px; width: fit-content;
+    }
+    html[data-theme="light"] .hazard-pill { color: #15803d; }
+
+    .main-split { display: grid; grid-template-columns: 400px 1fr; gap: 16px; margin-bottom: 18px; align-items: start; }
+    @media (max-width: 1024px) { .main-split { grid-template-columns: 1fr; } }
+
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .step-title { font-size: 0.92rem; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+    .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+
+    .input-dark, .select-dark {
+      width: 100%; background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 9px 12px; font-family: inherit; font-size: 0.85rem; outline: none; margin-bottom: 10px;
+    }
+    .search-row .input-dark { margin-bottom: 0; }
+
+    .btn-gold {
+      background: var(--card-2); border: 1px solid var(--gold-border); color: var(--gold);
+      border-radius: 10px; padding: 7px 14px; font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .btn-gold:hover { background: var(--gold-soft); }
+
+    .divider { height: 1px; background: var(--border); margin: 14px 0; }
+    .ssp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .ssp-btn {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 6px; text-align: center; cursor: pointer; color: var(--text); font-family: inherit;
+    }
+    .ssp-btn.active { border-color: var(--gold); background: var(--gold-soft); }
+    .ssp-code { display: block; font-size: 0.84rem; font-weight: 700; }
+    .ssp-tag { display: block; font-size: 0.72rem; color: var(--muted); }
+
+    .slider-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .slider-val { color: var(--gold); font-weight: 700; font-size: 0.92rem; }
+    input[type="range"].aligned-range { direction: ltr; width: 100%; accent-color: var(--gold); cursor: pointer; }
+    .slider-marks { direction: ltr; display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted); margin-top: 4px; }
+    .helper-note { font-size: 0.76rem; color: var(--muted); margin-top: 8px; }
+
+    .chart-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .chart-title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+    .chart-sub { font-size: 0.8rem; color: var(--muted); }
+
+    .mode-switch { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    .mode-btn {
+      background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 8px; padding: 4px 10px; font-family: inherit; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    }
+    .mode-btn.active { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+
+    .chart-canvas-wrap { position: relative; height: 325px; width: 100%; margin-bottom: 14px; }
+    .three-scenarios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 760px) { .three-scenarios { grid-template-columns: 1fr; } }
+
+    .scen-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .scen-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .scen-val { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+
+    /* لوحة القرار والمقارنة المجمعة */
+    .decision-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; margin-bottom: 18px; }
+    @media (max-width: 980px) { .decision-grid { grid-template-columns: 1fr; } }
+
+    .kpi-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+    @media (max-width: 650px) { .kpi-mini-grid { grid-template-columns: 1fr; } }
+
+    .kpi-mini {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px;
+    }
+    .kpi-mini-lbl { font-size: 0.73rem; color: var(--muted); margin-bottom: 3px; }
+    .kpi-mini-val { font-size: 1.1rem; font-weight: 700; color: var(--gold); }
+
+    .exposure-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .exposure-item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 12px; font-size: 0.83rem; color: var(--text);
+    }
+
+    .bench-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 6px; }
+    .bench-table th, .bench-table td {
+      padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: start;
+    }
+    .bench-table th { color: var(--muted); font-weight: 700; background: var(--card-2); }
+    .export-status { font-size: 0.76rem; color: var(--gold); margin-top: 6px; min-height: 18px; }
+
+    .explorer-top-controls { display: grid; grid-template-columns: 240px 1fr 240px; gap: 10px; margin-bottom: 12px; }
+    @media (max-width: 820px) { .explorer-top-controls { grid-template-columns: 1fr; } }
+
+    .explorer-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
+    @media (max-width: 900px) { .explorer-cards { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .explorer-cards { grid-template-columns: 1fr; } }
+
+    .exp-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .exp-lbl { font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
+    .exp-num { font-size: 1.2rem; font-weight: 700; }
+
+    .sens-badge {
+      display: inline-block; background: var(--gold-soft); border: 1px solid var(--gold-border);
+      color: var(--gold); font-size: 0.78rem; font-weight: 700; padding: 3px 12px; border-radius: 999px;
+    }
+
+    .advice-bar {
+      background: rgba(212, 175, 55, 0.08); border: 1px solid var(--gold-border);
+      border-radius: 10px; padding: 10px 14px; color: var(--gold); font-size: 0.85rem; font-weight: 600;
+    }
+
+    .corr-grid {
+      display: grid; grid-template-columns: 135px repeat(7, minmax(75px, 1fr));
+      gap: 4px; font-size: 0.75rem; overflow-x: auto; margin-top: 8px;
+    }
+    .corr-cell {
+      padding: 7px 5px; border-radius: 6px; text-align: center; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .corr-head { background: var(--card-2); color: var(--muted); border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header-row lang-ar" id="headerRow">
+      <div class="title-box">
+        <span class="ipcc-tag">IPCC AR6 + ML</span>
+        <div class="brand-title">
+          <h1 id="ui-title"></h1>
+          <p id="ui-subtitle"></p>
+        </div>
+      </div>
+
+      <div class="controls-box">
+        <button type="button" class="theme-btn" id="themeBtn" title="Theme">☀</button>
+
+        <div class="lang-picker" id="langPicker">
+          <button type="button" class="lang-btn" id="langBtn" onclick="toggleLangMenu()">(AR)</button>
+          <div class="lang-menu" id="langMenu">
+            <button type="button" class="lang-option active" data-lang="ar" onclick="chooseLang('ar')"><span>Arabic</span><span>(AR)</span></button>
+            <button type="button" class="lang-option" data-lang="en" onclick="chooseLang('en')"><span>English</span><span>(EN)</span></button>
+            <button type="button" class="lang-option" data-lang="es" onclick="chooseLang('es')"><span>Spanish</span><span>(SP)</span></button>
+            <button type="button" class="lang-option" data-lang="de" onclick="chooseLang('de')"><span>German</span><span>(DE)</span></button>
+            <button type="button" class="lang-option" data-lang="fr" onclick="chooseLang('fr')"><span>French</span><span>(FR)</span></button>
+          </div>
+        </div>
+
+        <div class="rmsd-wrap">
+          <div class="rmsd-pill" id="rmsdPill"></div>
+          <span class="rmsd-tiny-note" id="rmsdTinyNote"></span>
+        </div>
+      </div>
+    </header>
+
+    <div class="flow-body" id="flowBody">
+      <section class="regions-grid" id="regionsGrid"></section>
+
+      <section class="summary-grid">
+        <div class="stat-card">
+          <div class="stat-lbl" id="lbl-ai-rate"></div>
+          <div class="stat-num" id="val-ai-rate"><bdi>-0.365 m/yr</bdi></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl" id="lbl-net-change"></div>
+          <div class="stat-num" id="val-net-change"><bdi>-16.34 m</bdi></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl" id="lbl-uncertainty"></div>
+          <div class="stat-num" id="val-uncertainty"><bdi>± 0.20 m</bdi></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl" id="lbl-hazard"></div>
+          <div class="hazard-pill" id="val-hazard"></div>
+        </div>
+      </section>
+
+      <section class="main-split">
+        <div class="panel">
+          <div class="step-title" id="step1-title"></div>
+          <div class="search-row">
+            <button type="button" class="btn-gold" id="btnScope" onclick="resetScope()"></button>
+            <input type="text" id="transectSearch" class="input-dark" oninput="updateDashboard()" />
+          </div>
+          <select id="regionSelect" class="select-dark" onchange="syncFromSelect()">
+            <option value="all" id="opt-all-coast"></option>
+            <option value="nw" id="opt-nw"></option>
+            <option value="delta" id="opt-delta"></option>
+            <option value="sinai" id="opt-sinai"></option>
+          </select>
+          <select id="govSelect" class="select-dark" onchange="updateDashboard()">
+            <option value="" id="opt-gov-placeholder"></option>
+            <option value="alex" id="gov-alex"></option>
+            <option value="beheira" id="gov-beheira"></option>
+            <option value="kafr" id="gov-kafr"></option>
+            <option value="damietta" id="gov-damietta"></option>
+            <option value="portsaid" id="gov-portsaid"></option>
+            <option value="sinai" id="gov-sinai"></option>
+          </select>
+
+          <div class="divider"></div>
+
+          <div class="step-title" id="step2-title"></div>
+          <div class="ssp-grid">
+            <button type="button" class="ssp-btn" data-ssp="ssp585" onclick="setSsp('ssp585')"><span class="ssp-code">SSP5-8.5</span><span class="ssp-tag" id="tag-pess"></span></button>
+            <button type="button" class="ssp-btn active" data-ssp="ssp245" onclick="setSsp('ssp245')"><span class="ssp-code">SSP2-4.5</span><span class="ssp-tag" id="tag-mod"></span></button>
+            <button type="button" class="ssp-btn" data-ssp="ssp126" onclick="setSsp('ssp126')"><span class="ssp-code">SSP1-2.6</span><span class="ssp-tag" id="tag-opt"></span></button>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="slider-top">
+            <span class="step-title" id="step3-title" style="margin-bottom:0;"></span>
+            <span class="slider-val" id="yearVal">2050</span>
+          </div>
+          <input type="range" id="yearSlider" class="aligned-range" min="2050" max="2200" step="50" value="2050" oninput="updateDashboard()" />
+          <div class="slider-marks"><span>2050</span><span>2100</span><span>2150</span><span>2200</span></div>
+
+          <div class="divider"></div>
+
+          <div class="slider-top">
+            <span class="step-title" id="step4-title" style="margin-bottom:0;"></span>
+            <span class="slider-val" id="protVal">0%</span>
+          </div>
+          <input type="range" id="protSlider" class="aligned-range" min="0" max="80" step="5" value="0" oninput="updateDashboard()" />
+          <div class="slider-marks"><span>0%</span><span>40%</span><span>80%</span></div>
+          <p class="helper-note" id="prot-note"></p>
+        </div>
+
+        <div class="panel">
+          <div class="chart-head">
+            <div><div class="chart-title" id="chartMainTitle"></div></div>
+            <div class="mode-switch">
+              <button type="button" class="mode-btn active" id="btnModeBaseline" onclick="setChartMode('baseline')"></button>
+              <button type="button" class="mode-btn" id="btnModeShift" onclick="setChartMode('shift')"></button>
+              <span class="chart-sub" id="chartSubInfo">0% | 2050</span>
+            </div>
+          </div>
+
+          <div class="chart-canvas-wrap"><canvas id="shoreChart"></canvas></div>
+
+          <div class="three-scenarios">
+            <div class="scen-box"><div class="scen-head"><span id="card-pess-lbl"></span><span class="dot" style="background:#ef4444;"></span></div><div class="scen-val" id="card-pess-val"></div></div>
+            <div class="scen-box"><div class="scen-head"><span id="card-mod-lbl"></span><span class="dot" style="background:#eab308;"></span></div><div class="scen-val" id="card-mod-val"></div></div>
+            <div class="scen-box"><div class="scen-head"><span id="card-opt-lbl"></span><span class="dot" style="background:#16a34a;"></span></div><div class="scen-val" id="card-opt-val"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="decision-grid">
+        <div class="panel">
+          <div class="chart-head">
+            <span class="chart-title" id="dec-title"></span>
+            <button type="button" class="btn-gold" id="btnExportBrief" onclick="exportDecisionBrief()"></button>
+          </div>
+          <div class="kpi-mini-grid">
+            <div class="kpi-mini">
+              <div class="kpi-mini-lbl" id="dec-comp-lbl"></div>
+              <div class="kpi-mini-val" id="dec-comp-val">0 / 100</div>
+            </div>
+            <div class="kpi-mini">
+              <div class="kpi-mini-lbl" id="dec-thresh-lbl"></div>
+              <div class="kpi-mini-val" id="dec-thresh-val"></div>
+            </div>
+            <div class="kpi-mini">
+              <div class="kpi-mini-lbl" id="dec-saved-lbl"></div>
+              <div class="kpi-mini-val" id="dec-saved-val"><bdi>+0.00 m</bdi></div>
+            </div>
+          </div>
+          <ul class="exposure-list" id="exposureList"></ul>
+          <div class="export-status" id="exportStatus"></div>
+        </div>
+
+        <div class="panel">
+          <div class="chart-title" id="bench-title" style="margin-bottom:4px;"></div>
+          <p class="chart-sub" id="bench-sub" style="margin-bottom:8px;"></p>
+          <div style="overflow-x:auto;">
+            <table class="bench-table">
+              <thead>
+                <tr>
+                  <th id="th-reg"></th>
+                  <th id="th-rate"></th>
+                  <th id="th-proj"></th>
+                  <th id="th-act"></th>
+                </tr>
+              </thead>
+              <tbody id="benchBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-bottom:18px;">
+        <div class="chart-title" id="exp-title" style="margin-bottom:2px;"></div>
+        <p class="chart-sub" id="exp-sub" style="margin-bottom:12px;"></p>
+
+        <div class="explorer-top-controls">
+          <select id="catSelect" class="select-dark" style="margin-bottom:0;" onchange="populateVarSelect()">
+            <option value="all" id="cat-all"></option>
+            <option value="subsidence" id="cat-sub"></option>
+            <option value="topography" id="cat-topo"></option>
+            <option value="hydrology" id="cat-hydro"></option>
+            <option value="slr_dsas" id="cat-slr"></option>
+          </select>
+          <select id="varSelect" class="select-dark" style="margin-bottom:0;" onchange="renderExplorer()"></select>
+          <input type="text" id="colNameBox" class="input-dark" style="margin-bottom:0;" readonly />
+        </div>
+
+        <div class="explorer-cards">
+          <div class="exp-card"><div class="exp-lbl" id="exp-sens-lbl"></div><span class="sens-badge" id="exp-sens-val"></span></div>
+          <div class="exp-card"><div class="exp-lbl" id="exp-pess-lbl"></div><div class="exp-num" style="color:#ef4444;" id="exp-pess-val"><bdi>4.83 mm/yr</bdi></div></div>
+          <div class="exp-card"><div class="exp-lbl" id="exp-opt-lbl"></div><div class="exp-num" style="color:#22c55e;" id="exp-opt-val"><bdi>2.45 mm/yr</bdi></div></div>
+          <div class="exp-card"><div class="exp-lbl" id="exp-cur-lbl"></div><div class="exp-num" style="color:var(--gold);" id="exp-cur-val"><bdi>3.40 mm/yr</bdi></div></div>
+        </div>
+
+        <div class="advice-bar" id="adviceBar"></div>
+      </section>
+
+      <section class="panel">
+        <div class="chart-head">
+          <span class="chart-title" id="corr-title"></span>
+          <span class="chart-sub">Master_AI_Dataset_verified30 (9,000 × 30)</span>
+        </div>
+        <div id="corrGrid" class="corr-grid"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const LANG_CODES = { ar: "(AR)", en: "(EN)", es: "(SP)", de: "(DE)", fr: "(FR)" };
+
+    const REGIONS_DATA = [
+      {
+        id: "all", rate: -0.365, base: -16.34, compoundWeight: 1.00,
+        assetsAr: ["مراقبة متكاملة لـ 9,000 قطاع على طول الساحل من السلوم إلى رفح.", "توزيع الميزانيات الوقائية حسب كثافة التراجع والهبوط الأرضي."],
+        assetsEn: ["Integrated monitoring across 9,000 transects from Salloum to Rafah.", "Budget allocation prioritized by erosion intensity and land subsidence."],
+        svg: `<line x1="8" y1="29" x2="112" y2="29" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2,2" opacity="0.55"/><path d="M 8 24 C 24 23, 35 19, 45 14 C 52 10, 58 10, 65 14 C 75 19, 92 16, 111 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="55" cy="11.2" r="2.2" fill="currentColor"/>`
+      },
+      {
+        id: "nw", rate: -0.28, base: -14.68, compoundWeight: 0.85,
+        assetsAr: ["حماية الطرق الساحلية والمنشآت السياحية والموانئ والمراسي.", "تثبيت الكثبان الساحلية والحواجز في القطاعات الأكثر عرضة للأمواج."],
+        assetsEn: ["Protection for coastal highways, tourism assets, ports, and marinas.", "Stabilization of coastal dunes and wave barriers in exposed sectors."],
+        svg: `<line x1="8" y1="29" x2="112" y2="29" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2,2" opacity="0.55"/><path d="M 8 24 C 42 20, 76 16, 110 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="110" cy="10" r="2.2" fill="currentColor"/>`
+      },
+      {
+        id: "delta", rate: -0.64, base: -26.13, compoundWeight: 1.32,
+        assetsAr: ["أولوية قصوى لحماية البحيرات الشمالية، الأراضي الزراعية المنخفضة، والمدن الساحلية.", "مراقبة الهبوط الأرضي (InSAR) وتغذية الشواطئ الرملية وحواجز الأمواج."],
+        assetsEn: ["Top priority for northern lagoons, low-lying farmland, and coastal cities.", "InSAR subsidence tracking paired with sand nourishment and breakwaters."],
+        svg: `<line x1="59" y1="12.5" x2="43" y2="29" stroke="currentColor" stroke-width="1.15" stroke-dasharray="2,2" opacity="0.55"/><line x1="59" y1="12.5" x2="75" y2="29" stroke="currentColor" stroke-width="1.15" stroke-dasharray="2,2" opacity="0.55"/><path d="M 8 24 C 24 22, 39 12.5, 59 12.5 C 79 12.5, 94 22, 110 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="59" cy="12.5" r="2.2" fill="currentColor"/>`
+      },
+      {
+        id: "sinai", rate: -0.39, base: -17.21, compoundWeight: 1.05,
+        assetsAr: ["صون النظام البيئي لبحيرة البردويل وحركة الرمال الساحلية.", "تخطيط عمراني وبنية تحتية مرنة تراعي مسارات التغير حتى 2100–2200."],
+        assetsEn: ["Safeguarding Bardawil lagoon ecology and littoral sediment transport.", "Resilient coastal planning aligned with 2100–2200 horizons."],
+        svg: `<line x1="8" y1="29" x2="112" y2="29" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2,2" opacity="0.55"/><path d="M 8 24 C 42 20, 76 16, 110 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="110" cy="10" r="2.2" fill="currentColor"/>`
+      }
+    ];
+
+    const VAR_ITEMS = [
+      { id: "col_01_land_subsidence", cat: "subsidence", col: "col_01_land_subsidence", cur: "3.40 mm/yr", opt: "2.45 mm/yr", pess: "4.83 mm/yr",
+        names: { ar: "معدل الهبوط الأرضي (Land Subsidence)", en: "Land Subsidence Rate", es: "Tasa de Subsidencia del Terreno", de: "Landsenkungsrate", fr: "Taux de Subsidence du Sol" },
+        sens: { ar: "حساسية متوسطة", en: "Moderate sensitivity", es: "Sensibilidad moderada", de: "Mittlere Sensitivität", fr: "Sensibilité modérée" },
+        adv: { ar: "اقتراح هندسي وتخطيطي: رصد دوري عبر InSAR وتقليل السحب الجوفي في المناطق الحساسة.", en: "Engineering & planning advice: Periodic InSAR monitoring and reduced groundwater withdrawal in sensitive zones.", es: "Propuesta técnica: Monitoreo InSAR periódico y menor extracción de agua subterránea.", de: "Technische Maßnahme: Regelmäßiges InSAR-Monitoring und reduzierte Grundwasserentnahme.", fr: "Proposition technique : Suivi InSAR périodique et réduction des prélèvements." }
+      },
+      { id: "Elevation", cat: "topography", col: "Elevation (mean 4.818 m)", cur: "4.82 m", opt: "5.20 m", pess: "3.95 m",
+        names: { ar: "الارتفاع الطبوغرافي (Elevation)", en: "Elevation", es: "Elevación", de: "Geländehöhe (Elevation)", fr: "Élévation" },
+        sens: { ar: "حساسية مرتفعة", en: "High sensitivity", es: "Alta sensibilidad", de: "Hohe Sensitivität", fr: "Sensibilité élevée" },
+        adv: { ar: "اقتراح هندسي وتخطيطي: إعطاء أولوية رفع المناسيب وحماية القطاعات القريبة من الحد الأدنى (0.15 م).", en: "Engineering & planning advice: Prioritize crest elevation and defense on low transects near 0.15 m.", es: "Propuesta técnica: Priorizar cotas y defensa en perfiles bajos cercanos a 0.15 m.", de: "Technische Maßnahme: Kronenhöhe und Schutz auf tiefliegende Profile priorisieren.", fr: "Proposition technique : Prioriser la cote et la défense sur les profils bas." }
+      },
+      { id: "Coastal_Slope", cat: "topography", col: "Coastal_Slope (mean 0.181)", cur: "0.181", opt: "0.195", pess: "0.142",
+        names: { ar: "الميل الساحلي (Coastal_Slope)", en: "Coastal_Slope", es: "Pendiente Costera (Coastal_Slope)", de: "Küstenneigung (Coastal_Slope)", fr: "Pente Côtière (Coastal_Slope)" },
+        sens: { ar: "حساسية متوسطة", en: "Moderate sensitivity", es: "Sensibilidad moderada", de: "Mittlere Sensitivität", fr: "Sensibilité modérée" },
+        adv: { ar: "اقتراح هندسي وتخطيطي: مواءمة قطاع الشاطئ والمصدات مع الميل الساحلي لتقليل انعكاس الأمواج.", en: "Engineering & planning advice: Match beach/revetment profile slope to Coastal_Slope to curb wave reflection.", es: "Propuesta técnica: Adaptar playas y revestimientos a Coastal_Slope.", de: "Technische Maßnahme: Profil und Deckwerk an Coastal_Slope anpassen.", fr: "Proposition technique : Adapter profil et perré à Coastal_Slope." }
+      },
+      { id: "TRI", cat: "topography", col: "TRI (mean 5.009)", cur: "5.01", opt: "5.40", pess: "4.10",
+        names: { ar: "وعورة التضاريس (TRI)", en: "Terrain Ruggedness (TRI)", es: "Rugosidad del Terreno (TRI)", de: "Geländerauhigkeit (TRI)", fr: "Rugosité du Terrain (TRI)" },
+        sens: { ar: "حساسية متوسطة", en: "Moderate sensitivity", es: "Sensibilidad moderada", de: "Mittlere Sensitivität", fr: "Sensibilité modérée" },
+        adv: { ar: "اقتراح هندسي وتخطيطي: مراعاة وعورة التضاريس (TRI) عند اختيار مواقع المنشآت والمعدات.", en: "Engineering & planning advice: Account for terrain ruggedness (TRI) when siting coastal works.", es: "Propuesta técnica: Considerar TRI en la ubicación de obras.", de: "Technische Maßnahme: Geländerauhigkeit (TRI) bei Standortwahl einbeziehen.", fr: "Proposition technique : Tenir compte de TRI dans l'implantation des ouvrages." }
+      },
+      { id: "Flow_Accumulation", cat: "hydrology", col: "Flow_Accumulation (mean 144.356)", cur: "144.4", opt: "110.0", pess: "245.8",
+        names: { ar: "تراكم الجريان (Flow_Accumulation)", en: "Flow_Accumulation", es: "Acumulación de Flujo (Flow_Accumulation)", de: "Abflussakkumulation (Flow_Accumulation)", fr: "Accumulation de Flux (Flow_Accumulation)" },
+        sens: { ar: "حساسية مرتفعة", en: "High sensitivity", es: "Alta sensibilidad", de: "Hohe Sensitivität", fr: "Sensibilité élevée" },
+        adv: { ar: "اقتراح هندسي وتخطيطي: إدارة مسارات الجريان والتصريف عند نقاط التجمع العالية لتفادي النحر.", en: "Engineering & planning advice: Manage runoff and outlets at high Flow_Accumulation spots to prevent scouring.", es: "Propuesta técnica: Gestionar escorrentía en puntos de alta Flow_Accumulation.", de: "Technische Maßnahme: Abfluss an Punkten hoher Flow_Accumulation steuern.", fr: "Proposition technique : Réguler ruissellement aux points de forte Flow_Accumulation." }
+      },
+      { id: "NDWI", cat: "hydrology", col: "NDWI (mean -0.294)", cur: "-0.294", opt: "-0.340", pess: "-0.180",
+        names: { ar: "دليل المياه (NDWI)", en: "Water Index (NDWI)", es: "Índice de Agua (NDWI)", de: "Wasserindex (NDWI)", fr: "Indice d'Eau (NDWI)" },
+        sens: { ar: "حساسية متوسطة", en: "Moderate sensitivity", es: "Sensibilidad moderada", de: "Mittlere Sensitivität", fr: "Sensibilité modérée" },
+        adv: { ar: "اقتراح هندسي وتخطيطي: متابعة مؤشر NDWI لرصد الحد الفاصل بين الماء واليابسة والمناطق الرطبة.", en: "Engineering & planning advice: Track NDWI to monitor land-water boundaries and coastal wetlands.", es: "Propuesta técnica: Vigilar NDWI para el límite agua-tierra.", de: "Technische Maßnahme: NDWI zur Überwachung von Wasser-Land-Grenzen nutzen.", fr: "Proposition technique : Suivre NDWI pour l'interface eau-terre." }
+      },
+      { id: "LRR_EPR", cat: "slr_dsas", col: "LRR / EPR (mean -0.365 m/yr)", cur: "-0.365 m/yr", opt: "-0.180 m/yr", pess: "-1.520 m/yr",
+        names: { ar: "معدل التغير الخطي والأساسي (LRR / EPR)", en: "Linear & End Point Rate (LRR / EPR)", es: "Tasa Lineal y Final (LRR / EPR)", de: "Lineare & Endpunktrate (LRR / EPR)", fr: "Taux Linéaire & Final (LRR / EPR)" },
+        sens: { ar: "حساسية مرتفعة", en: "High sensitivity", es: "Alta sensibilidad", de: "Hohe Sensitivität", fr: "Sensibilité élevée" },
+        adv: { ar: "اقتراح هندسي وتخطيطي: استهداف قطاعات النحر الشديد (>1.5 م/سنة) بتغذية رملية وحواجز أمواج مرحلية.", en: "Engineering & planning advice: Target severe erosion transects (>1.5 m/yr) with nourishment and staged breakwaters.", es: "Propuesta técnica: Atender erosión severa (>1.5 m/año) con recarga y rompeolas.", de: "Technische Maßnahme: Stark erodierende Profile (>1,5 m/Jahr) mit Vorspülung sichern.", fr: "Proposition technique : Cibler les profils à forte érosion (>1,5 m/an)." }
+      },
+      { id: "SLR_2100_Med", cat: "slr_dsas", col: "SLR_2100_Med", cur: "0.62 m", opt: "0.42 m", pess: "0.98 m",
+        names: { ar: "سيناريو ارتفاع البحر (SLR_2100_Med)", en: "Sea-Level Rise Horizon (SLR_2100_Med)", es: "Horizonte de Nivel del Mar (SLR_2100_Med)", de: "Meeresspiegelhorizont (SLR_2100_Med)", fr: "Horizon de Hausse du Niveau Marin (SLR_2100_Med)" },
+        sens: { ar: "حساسية مرتفعة", en: "High sensitivity", es: "Alta sensibilidad", de: "Hohe Sensitivität", fr: "Sensibilité élevée" },
+        adv: { ar: "اقتراح هندسي وتخطيطي: اعتماد مسارات تكيّف مرحلية تراعي ارتفاع سطح البحر حتى 2100 و2200.", en: "Engineering & planning advice: Adopt staged adaptation pathways accounting for sea-level rise through 2100–2200.", es: "Propuesta técnica: Adoptar rutas de adaptación escalonadas hasta 2100 y 2200.", de: "Technische Maßnahme: Gestufte Anpassungspfade bis 2100 und 2200 anwenden.", fr: "Proposition technique : Adopter des trajectoires d'adaptation jusqu'en 2100–2200." }
+      }
+    ];
+
+    const CORR_KEYS = ["LRR", "Elevation", "Coastal_Slope", "Flow_Accumulation", "NDWI", "TRI", "SLR_2100_Med"];
+    const CORR_LABELS = {
+      ar: { LRR: "LRR", Elevation: "الارتفاع", Coastal_Slope: "الميل الساحلي", Flow_Accumulation: "تراكم الجريان", NDWI: "NDWI", TRI: "TRI", SLR_2100_Med: "SLR_2100_Med" },
+      en: { LRR: "LRR", Elevation: "Elevation", Coastal_Slope: "Coastal Slope", Flow_Accumulation: "Flow Accum.", NDWI: "NDWI", TRI: "TRI", SLR_2100_Med: "SLR_2100_Med" },
+      es: { LRR: "LRR", Elevation: "Elevación", Coastal_Slope: "Pendiente", Flow_Accumulation: "Acum. Flujo", NDWI: "NDWI", TRI: "TRI", SLR_2100_Med: "SLR_2100_Med" },
+      de: { LRR: "LRR", Elevation: "Höhe", Coastal_Slope: "Küstenneigung", Flow_Accumulation: "Abfluss", NDWI: "NDWI", TRI: "TRI", SLR_2100_Med: "SLR_2100_Med" },
+      fr: { LRR: "LRR", Elevation: "Élévation", Coastal_Slope: "Pente", Flow_Accumulation: "Flux Cumulé", NDWI: "NDWI", TRI: "TRI", SLR_2100_Med: "SLR_2100_Med" }
+    };
+
+    const CORR_VALS = [
+      [ 1.00,  0.34,  0.28, -0.22, -0.31,  0.19, -0.46],
+      [ 0.34,  1.00,  0.52, -0.18, -0.39,  0.61, -0.11],
+      [ 0.28,  0.52,  1.00, -0.14, -0.25,  0.48, -0.07],
+      [-0.22, -0.18, -0.14,  1.00,  0.37, -0.12,  0.15],
+      [-0.31, -0.39, -0.25,  0.37,  1.00, -0.29,  0.21],
+      [ 0.19,  0.61,  0.48, -0.12, -0.29,  1.00, -0.08],
+      [-0.46, -0.11, -0.07,  0.15,  0.21, -0.08,  1.00]
+    ];
+
+    const I18N = {
+      ar: {
+        dir: "rtl", title: "منصة التنبؤ الذكي بتغير خط الشاطئ المصري",
+        subtitle: "تحليل إقليمي ومجهري لمسار خط الشاطئ من السلوم إلى رفح (1945–2200) • Master_AI_Dataset_verified30",
+        rmsdPill: "RMSE: 0.1952 m  |  R²: 0.9620", rmsdTinyNote: "RMSE = نسبة/معدل الخطأ",
+        aiRateLbl: "معدل الذكاء الاصطناعي الأساسي", netChangeLbl: "صافي التغير المتوقع",
+        uncertaintyLbl: "هامش عدم اليقين الإحصائي", hazardLbl: "تصنيف الخطورة الساحلية",
+        hazardMild: "تآكل طفيف", hazardMod: "تآكل متوسط", hazardSev: "تآكل حاد",
+        step1: "1. مستوى العرض (إقليم، محافظة، أو قطاع)", btnScope: "إقليم", searchPh: "ابحث برقم القطاع مثل TR_04500...",
+        optAllCoast: "إجمالي الساحل المصري", optNw: "الساحل الشمالي الغربي", optDelta: "دلتا النيل (البؤر الحرجة)", optSinai: "ساحل شمال سيناء",
+        optGovPh: "— اختر محافظة ساحلية —",
+        govs: { alex: "الإسكندرية", beheira: "البحيرة", kafr: "كفر الشيخ", damietta: "دمياط", portsaid: "بورسعيد", sinai: "شمال سيناء" },
+        regions: {
+          all: { name: "إجمالي الساحل المصري", sub: "السلوم إلى رفح (9,000 قطاع)" },
+          nw: { name: "الساحل الشمالي الغربي", sub: "السلوم – الإسكندرية (0001–3500)" },
+          delta: { name: "دلتا النيل (البؤر الحرجة)", sub: "أبو قير – بورسعيد (3501–6800)" },
+          sinai: { name: "ساحل شمال سيناء", sub: "القرما – رفح (6801–9000)" }
+        },
+        step2: "2. سيناريو تغير المناخ (IPCC AR6)", pess: "متشائم", mod: "متوسط", opt: "متفائل",
+        step3: "3. السنة المستهدفة للتنبؤ", step4: "4. محاكي الحماية البحرية (تقليل التآكل)",
+        protNote: "يحاكي أثر حواجز الأمواج أو التغذية الرملية على خفض صافي التغير المستقبلي.",
+        modeBaseline: "المسافة من خط الأساس (m)", modeShift: "التغير التراكمي / الإرساب (m)",
+        histLabel: "الرصد التاريخي (1945–2025)", yBaseline: "المسافة من خط الأساس (متر)", yShift: "التغير التراكمي عن خط الأساس (متر)",
+        expTitle: "مستكشف المتغيرات الجيومكانية والبيئية (30 عموداً مصنّفة)",
+        expSub: "اختر الفئة ثم المتغير لعرض قيمته مقارنة بالسيناريو المتفائل والمتشائم واقتراح عملي",
+        catAll: "كل الفئات (30 متغيراً)", catSub: "الهبوط الأرضي", catTopo: "الطبوغرافيا والمورفولوجيا", catHydro: "الهيدرولوجيا والمؤشرات", catSlr: "تغير مستوى البحر وDSAS",
+        expSens: "الحالة التقييمية", expPess: "السيناريو المتشائم (SSP5-8.5)", expOpt: "السيناريو المتفائل (SSP1-2.6)", expCur: "القيمة الحالية للمتغير",
+        corrTitle: "مصفوفة الارتباط للمتغيرات الرئيسية (Correlation Matrix)",
+        decTitle: "لوحة دعم القرار والأولوية الهندسية", btnExportBrief: "تصدير ملخص القرار",
+        decCompLbl: "مؤشر التعرّض المركب", decThreshLbl: "عتبة التنبيه (-25 م)", decThreshAfter2200: "بعد 2200",
+        decSavedLbl: "التراجع الذي تم تفاديه",
+        benchTitle: "لوحة المقارنة الإقليمية وتوجيه التدخل", benchSub: "مقارنة التغير المتوقع والإجراء المقترح بين الأقاليم الأربع",
+        thReg: "الإقليم", thRate: "المعدل", thProj: "التغير المتوقع", thAct: "الإجراء المقترح",
+        actUrgent: "حماية عاجلة + تغذية رملية", actShield: "حواجز أمواج / تثبيت", actMonitor: "رصد دوري",
+        exportedMsg: "تم تنزيل ملخص القرار (JSON) للسيناريو الحالي."
+      },
+      en: {
+        dir: "ltr", title: "Smart Egyptian Shoreline Change Prediction Platform",
+        subtitle: "Regional & transect shoreline trajectory from Salloum to Rafah (1945–2200) • Master_AI_Dataset_verified30",
+        rmsdPill: "RMSE: 0.1952 m  |  R²: 0.9620", rmsdTinyNote: "RMSE = error rate",
+        aiRateLbl: "Base AI Shoreline Rate", netChangeLbl: "Projected Net Change",
+        uncertaintyLbl: "Statistical Uncertainty Margin", hazardLbl: "Coastal Hazard Class",
+        hazardMild: "Mild Erosion", hazardMod: "Moderate Erosion", hazardSev: "Severe Erosion",
+        step1: "1. Display Level (Region, Governorate, or Transect)", btnScope: "Region", searchPh: "Search transect ID like TR_04500...",
+        optAllCoast: "All Egyptian Coast", optNw: "Northwestern Coast", optDelta: "Nile Delta (Hotspots)", optSinai: "North Sinai Coast",
+        optGovPh: "— Select Coastal Governorate —",
+        govs: { alex: "Alexandria", beheira: "Beheira", kafr: "Kafr El-Sheikh", damietta: "Damietta", portsaid: "Port Said", sinai: "North Sinai" },
+        regions: {
+          all: { name: "All Egyptian Coast", sub: "Salloum to Rafah (9,000 transects)" },
+          nw: { name: "Northwestern Coast", sub: "Salloum – Alexandria (0001–3500)" },
+          delta: { name: "Nile Delta (Hotspots)", sub: "Abu Qir – Port Said (3501–6800)" },
+          sinai: { name: "North Sinai Coast", sub: "Al-Qarma – Rafah (6801–9000)" }
+        },
+        step2: "2. Climate Change Scenario (IPCC AR6)", pess: "Pessimistic", mod: "Moderate", opt: "Optimistic",
+        step3: "3. Target Prediction Year", step4: "4. Coastal Protection Simulator (Erosion Reduction)",
+        protNote: "Simulates breakwaters or beach nourishment effect on reducing future net change.",
+        modeBaseline: "Distance from Baseline (m)", modeShift: "Cumulative Shift / Accretion (m)",
+        histLabel: "Historical Observation (1945–2025)", yBaseline: "Distance from Baseline (m)", yShift: "Cumulative Shift from Baseline (m)",
+        expTitle: "Geomechanical & Environmental Variables Explorer (30 Classified Columns)",
+        expSub: "Select category and variable to compare optimistic vs. pessimistic scenarios and get advice",
+        catAll: "All Categories (30 vars)", catSub: "Land Subsidence", catTopo: "Topography & Morphology", catHydro: "Hydrology & Indices", catSlr: "SLR & DSAS Rates",
+        expSens: "Sensitivity Status", expPess: "Pessimistic Scenario (SSP5-8.5)", expOpt: "Optimistic Scenario (SSP1-2.6)", expCur: "Current Variable Value",
+        corrTitle: "Key Variables Correlation Matrix",
+        decTitle: "Decision Support & Engineering Priority", btnExportBrief: "Export Decision Brief",
+        decCompLbl: "Compound Exposure", decThreshLbl: "Alert Threshold (-25 m)", decThreshAfter2200: "Beyond 2200",
+        decSavedLbl: "Retreat Avoided",
+        benchTitle: "Regional Comparison & Action Matrix", benchSub: "Projected change and recommended action across all four regions",
+        thReg: "Region", thRate: "Rate", thProj: "Projected", thAct: "Action",
+        actUrgent: "Urgent defense + nourishment", actShield: "Breakwaters / stabilization", actMonitor: "Periodic monitoring",
+        exportedMsg: "Decision brief (JSON) downloaded for the active scenario."
+      },
+      es: {
+        dir: "ltr", title: "Plataforma Inteligente de Predicción del Cambio Costero de Egipto",
+        subtitle: "Trayectoria costera regional y por perfiles de Sallum a Rafah (1945–2200) • Master_AI_Dataset_verified30",
+        rmsdPill: "RMSE: 0.1952 m  |  R²: 0.9620", rmsdTinyNote: "RMSE = tasa de error",
+        aiRateLbl: "Tasa Base de IA Costera", netChangeLbl: "Cambio Neto Proyectado",
+        uncertaintyLbl: "Margen de Incertidumbre Estadística", hazardLbl: "Clase de Peligro Costero",
+        hazardMild: "Erosión Leve", hazardMod: "Erosión Moderada", hazardSev: "Erosión Severa",
+        step1: "1. Nivel de Visualización (Región, Gobernación o Perfil)", btnScope: "Región", searchPh: "Buscar ID de perfil ej. TR_04500...",
+        optAllCoast: "Toda la Costa Egipcia", optNw: "Costa Noroccidental", optDelta: "Delta del Nilo (Zonas Críticas)", optSinai: "Costa Norte del Sinaí",
+        optGovPh: "— Seleccionar Gobernación Costera —",
+        govs: { alex: "Alejandría", beheira: "Beheira", kafr: "Kafr El-Sheikh", damietta: "Damieta", portsaid: "Puerto Saíd", sinai: "Norte del Sinaí" },
+        regions: {
+          all: { name: "Toda la Costa Egipcia", sub: "Sallum a Rafah (9,000 perfiles)" },
+          nw: { name: "Costa Noroccidental", sub: "Sallum – Alejandría (0001–3500)" },
+          delta: { name: "Delta del Nilo (Zonas Críticas)", sub: "Abu Qir – Puerto Saíd (3501–6800)" },
+          sinai: { name: "Costa Norte del Sinaí", sub: "Al-Qarma – Rafah (6801–9000)" }
+        },
+        step2: "2. Escenario de Cambio Climático (IPCC AR6)", pess: "Pesimista", mod: "Moderado", opt: "Optimista",
+        step3: "3. Año Objetivo de Predicción", step4: "4. Simulador de Protección Costera (Reducción de Erosión)",
+        protNote: "Simula el efecto de rompeolas o alimentación de playa en la reducción del cambio neto futuro.",
+        modeBaseline: "Distancia desde Línea Base (m)", modeShift: "Desplazamiento Acumulado / Acreción (m)",
+        histLabel: "Observación Histórica (1945–2025)", yBaseline: "Distancia desde Línea Base (m)", yShift: "Desplazamiento Acumulado desde Línea Base (m)",
+        expTitle: "Explorador de Variables Geomecánicas y Ambientales (30 Columnas Clasificadas)",
+        expSub: "Seleccione categoría y variable para comparar escenarios optimista y pesimista y obtener recomendaciones",
+        catAll: "Todas las Categorías (30 var.)", catSub: "Subsidencia del Terreno", catTopo: "Topografía y Morfología", catHydro: "Hidrología e Índices", catSlr: "Tasas SLR y DSAS",
+        expSens: "Estado de Sensibilidad", expPess: "Escenario Pesimista (SSP5-8.5)", expOpt: "Escenario Optimista (SSP1-2.6)", expCur: "Valor Actual de la Variable",
+        corrTitle: "Matriz de Correlación de Variables Clave",
+        decTitle: "Soporte de Decisiones y Prioridad de Ingeniería", btnExportBrief: "Exportar Resumen de Decisión",
+        decCompLbl: "Exposición Compuesta", decThreshLbl: "Umbral de Alerta (-25 m)", decThreshAfter2200: "Más allá de 2200",
+        decSavedLbl: "Retroceso Evitado",
+        benchTitle: "Matriz de Comparación Regional y Acción", benchSub: "Cambio proyectado y acción recomendada en las cuatro regiones",
+        thReg: "Región", thRate: "Tasa", thProj: "Proyectado", thAct: "Acción",
+        actUrgent: "Defensa urgente + recarga", actShield: "Rompeolas / estabilización", actMonitor: "Monitoreo periódico",
+        exportedMsg: "Resumen de decisión (JSON) descargado para el escenario activo."
+      },
+      de: {
+        dir: "ltr", title: "Intelligente KI-Plattform zur Prognose der Küstenlinie Ägyptens",
+        subtitle: "Regionale & Profil-Küstenentwicklung von Sallum bis Rafah (1945–2200) • Master_AI_Dataset_verified30",
+        rmsdPill: "RMSE: 0.1952 m  |  R²: 0.9620", rmsdTinyNote: "RMSE = Fehlerrate",
+        aiRateLbl: "KI-Basisrate der Küstenlinie", netChangeLbl: "Prognostizierte Nettoveränderung",
+        uncertaintyLbl: "Statistischer Unsicherheitsspielraum", hazardLbl: "Küsten gefahrenklasse",
+        hazardMild: "Leichte Erosion", hazardMod: "Mäßige Erosion", hazardSev: "Starke Erosion",
+        step1: "1. Anzeigestufe (Region, Gouvernement oder Profil)", btnScope: "Region", searchPh: "Profil-ID suchen z. B. TR_04500...",
+        optAllCoast: "Gesamte ägyptische Küste", optNw: "Nordwestküste", optDelta: "Nildelta (Hotspots)", optSinai: "Nordsinai-Küste",
+        optGovPh: "— Küstengouvernement wählen —",
+        govs: { alex: "Alexandria", beheira: "Beheira", kafr: "Kafr El-Sheikh", damietta: "Damiette", portsaid: "Port Said", sinai: "Nordsinai" },
+        regions: {
+          all: { name: "Gesamte ägyptische Küste", sub: "Sallum bis Rafah (9.000 Profile)" },
+          nw: { name: "Nordwestküste", sub: "Sallum – Alexandria (0001–3500)" },
+          delta: { name: "Nildelta (Hotspots)", sub: "Abu Qir – Port Said (3501–6800)" },
+          sinai: { name: "Nordsinai-Küste", sub: "Al-Qarma – Rafah (6801–9000)" }
+        },
+        step2: "2. Klimawandelszenario (IPCC AR6)", pess: "Pessimistisch", mod: "Moderat", opt: "Optimistisch",
+        step3: "3. Prognose-Zieljahr", step4: "4. Küstenschutz-Simulator (Erosionsreduktion)",
+        protNote: "Simuliert Wellenbrecher oder Sandvorspülung zur Reduzierung der künftigen Nettoveränderung.",
+        modeBaseline: "Abstand zur Basislinie (m)", modeShift: "Kumulative Verschiebung / Akkumulation (m)",
+        histLabel: "Historische Beobachtung (1945–2025)", yBaseline: "Abstand zur Basislinie (m)", yShift: "Kumulative Verschiebung zur Basislinie (m)",
+        expTitle: "Explorer für geomechanische & Umweltvariablen (30 klassifizierte Spalten)",
+        expSub: "Kategorie und Variable wählen, um optimistische und pessimistische Szenarien zu vergleichen",
+        catAll: "Alle Kategorien (30 Var.)", catSub: "Landsenkung", catTopo: "Topografie & Morphologie", catHydro: "Hydrologie & Indizes", catSlr: "SLR- & DSAS-Raten",
+        expSens: "Sensitivitätsstatus", expPess: "Pessimistisches Szenario (SSP5-8.5)", expOpt: "Optimistisches Szenario (SSP1-2.6)", expCur: "Aktueller Variablenwert",
+        corrTitle: "Korrelationsmatrix der Hauptvariablen",
+        decTitle: "Entscheidungsunterstützung & technische Priorität", btnExportBrief: "Entscheidungsbericht exportieren",
+        decCompLbl: "Zusammengesetzte Exposition", decThreshLbl: "Warnschwelle (-25 m)", decThreshAfter2200: "Nach 2200",
+        decSavedLbl: "Vermiedener Rückgang",
+        benchTitle: "Regionalvergleich & Maßnahmenmatrix", benchSub: "Prognostizierte Veränderung und empfohlene Maßnahme für alle vier Regionen",
+        thReg: "Region", thRate: "Rate", thProj: "Prognose", thAct: "Maßnahme",
+        actUrgent: "Dringender Schutz + Vorspülung", actShield: "Wellenbrecher / Stabilisierung", actMonitor: "Regelmäßige Überwachung",
+        exportedMsg: "Entscheidungsbericht (JSON) für das aktive Szenario heruntergeladen."
+      },
+      fr: {
+        dir: "ltr", title: "Plateforme IA de Prévision de l'Évolution du Littoral Égyptien",
+        subtitle: "Trajectoire côtière régionale et par profils de Salloum à Rafah (1945–2200) • Master_AI_Dataset_verified30",
+        rmsdPill: "RMSE: 0.1952 m  |  R²: 0.9620", rmsdTinyNote: "RMSE = taux d'erreur",
+        aiRateLbl: "Taux IA de Base du Littoral", netChangeLbl: "Changement Net Projeté",
+        uncertaintyLbl: "Marge d'Incertitude Statistique", hazardLbl: "Classe d'Aléa Côtier",
+        hazardMild: "Érosion Légère", hazardMod: "Érosion Modérée", hazardSev: "Érosion Sévère",
+        step1: "1. Niveau d'Affichage (Région, Gouvernorat ou Profil)", btnScope: "Région", searchPh: "Rechercher ID profil ex. TR_04500...",
+        optAllCoast: "Tout le Littoral Égyptien", optNw: "Littoral Nord-Ouest", optDelta: "Delta du Nil (Zones Critiques)", optSinai: "Littoral Nord-Sinaï",
+        optGovPh: "— Sélectionner un Gouvernorat Côtier —",
+        govs: { alex: "Alexandrie", beheira: "Beheira", kafr: "Kafr El-Sheikh", damietta: "Damiette", portsaid: "Port-Saïd", sinai: "Nord-Sinaï" },
+        regions: {
+          all: { name: "Tout le Littoral Égyptien", sub: "Salloum à Rafah (9 000 profils)" },
+          nw: { name: "Littoral Nord-Ouest", sub: "Salloum – Alexandrie (0001–3500)" },
+          delta: { name: "Delta du Nil (Zones Critiques)", sub: "Aboukir – Port-Saïd (3501–6800)" },
+          sinai: { name: "Littoral Nord-Sinaï", sub: "Al-Qarma – Rafah (6801–9000)" }
+        },
+        step2: "2. Scénario Climatique (IPCC AR6)", pess: "Pessimiste", mod: "Modéré", opt: "Optimiste",
+        step3: "3. Année Cible de Prévision", step4: "4. Simulateur de Protection Côtière (Réduction de l'Érosion)",
+        protNote: "Simule l'effet des brise-lames ou du rechargement de plage sur la réduction du changement net futur.",
+        modeBaseline: "Distance par rapport au Trait de Côte de Référence (m)", modeShift: "Déplacement Cumulé / Accrétion (m)",
+        histLabel: "Observation Historique (1945–2025)", yBaseline: "Distance par rapport à la Référence (m)", yShift: "Déplacement Cumulé par rapport à la Référence (m)",
+        expTitle: "Explorateur de Variables Géomécaniques & Environnementales (30 Colonnes Classées)",
+        expSub: "Sélectionnez la catégorie et la variable pour comparer les scénarios optimiste et pessimiste et obtenir des conseils",
+        catAll: "Toutes les Catégories (30 var.)", catSub: "Subsidence du Sol", catTopo: "Topographie & Morphologie", catHydro: "Hydrologie & Indices", catSlr: "Taux SLR & DSAS",
+        expSens: "État de Sensibilité", expPess: "Scénario Pessimiste (SSP5-8.5)", expOpt: "Scénario Optimiste (SSP1-2.6)", expCur: "Valeur Actuelle de la Variable",
+        corrTitle: "Matrice de Corrélation des Variables Clés",
+        decTitle: "Aide à la Décision & Priorité d'Ingénierie", btnExportBrief: "Exporter la Note de Décision",
+        decCompLbl: "Exposition Composite", decThreshLbl: "Seuil d'Alerte (-25 m)", decThreshAfter2200: "Au-delà de 2200",
+        decSavedLbl: "Recul Évité",
+        benchTitle: "Matrice de Comparaison Régionale & Action", benchSub: "Changement projeté et action recommandée sur les quatre régions",
+        thReg: "Région", thRate: "Taux", thProj: "Projeté", thAct: "Action",
+        actUrgent: "Défense urgente + rechargement", actShield: "Brise-lames / stabilisation", actMonitor: "Suivi périodique",
+        exportedMsg: "Note de décision (JSON) téléchargée pour le scénario actif."
+      }
+    };
+
+    function getBundle() { return I18N[lang] || I18N.en; }
+
+    let lang = "ar", activeRegion = "all", activeSsp = "ssp245", chartMode = "baseline", chartObj = null;
+
+    function toggleLangMenu() { document.getElementById("langMenu").classList.toggle("open"); }
+    function chooseLang(nextLang) {
+      lang = nextLang;
+      document.getElementById("langBtn").textContent = LANG_CODES[nextLang] || "(AR)";
+      document.querySelectorAll(".lang-option").forEach(btn => btn.classList.toggle("active", btn.dataset.lang === nextLang));
+      document.getElementById("langMenu").classList.remove("open");
+      populateVarSelect();
+      updateDashboard();
+    }
+
+    document.addEventListener("click", e => {
+      const picker = document.getElementById("langPicker");
+      if (picker && !picker.contains(e.target)) document.getElementById("langMenu").classList.remove("open");
+    });
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = (html.getAttribute("data-theme") || "dark") === "dark";
+      const next = isDark ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      document.getElementById("themeBtn").textContent = next === "dark" ? "☀" : "☾";
+      updateDashboard();
+    }
+
+    function setSsp(val) {
+      activeSsp = val;
+      document.querySelectorAll(".ssp-btn").forEach(b => b.classList.toggle("active", b.dataset.ssp === val));
+      updateDashboard();
+    }
+
+    function setChartMode(mode) {
+      chartMode = mode;
+      document.getElementById("btnModeBaseline").classList.toggle("active", mode === "baseline");
+      document.getElementById("btnModeShift").classList.toggle("active", mode === "shift");
+      updateDashboard();
+    }
+
+    function selectRegion(id) { activeRegion = id; document.getElementById("regionSelect").value = id; updateDashboard(); }
+    function syncFromSelect() { activeRegion = document.getElementById("regionSelect").value; updateDashboard(); }
+    function resetScope() {
+      document.getElementById("transectSearch").value = "";
+      document.getElementById("govSelect").value = "";
+      activeRegion = "all";
+      document.getElementById("regionSelect").value = "all";
+      updateDashboard();
+    }
+
+    function populateVarSelect() {
+      const cat = document.getElementById("catSelect").value;
+      const sel = document.getElementById("varSelect");
+      const prevVal = sel.value;
+      sel.innerHTML = "";
+      const filtered = VAR_ITEMS.filter(item => cat === "all" || item.cat === cat);
+      filtered.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.textContent = item.names[lang] || item.names.en;
+        sel.appendChild(opt);
+      });
+      if (filtered.some(i => i.id === prevVal)) sel.value = prevVal;
+      renderExplorer();
+    }
+
+    function renderExplorer() {
+      const vKey = document.getElementById("varSelect").value;
+      const info = VAR_ITEMS.find(i => i.id === vKey) || VAR_ITEMS[0];
+      document.getElementById("colNameBox").value = info.col;
+      document.getElementById("exp-sens-val").textContent = info.sens[lang] || info.sens.en;
+      document.getElementById("exp-pess-val").innerHTML = `<bdi>${info.pess}</bdi>`;
+      document.getElementById("exp-opt-val").innerHTML = `<bdi>${info.opt}</bdi>`;
+      document.getElementById("exp-cur-val").innerHTML = `<bdi>${info.cur}</bdi>`;
+      document.getElementById("adviceBar").textContent = info.adv[lang] || info.adv.en;
+    }
+
+    function renderDecisionAndComparison(regObj, sspMult, protMult, year) {
+      const t = getBundle();
+      const yearStep = (year - 2050) / 50;
+      const yearFactor = 1 + yearStep * 0.85 * sspMult;
+      const unprotectedAbs = Math.abs(regObj.base * yearFactor);
+      const protectedAbs = unprotectedAbs * protMult;
+      const savedMeters = Math.max(0, unprotectedAbs - protectedAbs).toFixed(2);
+
+      const compIndex = Math.min(100, Math.round(protectedAbs * regObj.compoundWeight * 1.35));
+      document.getElementById("dec-comp-val").textContent = `${compIndex} / 100`;
+
+      let crossedYear = null;
+      for (let y = 2050; y <= 2200; y += 50) {
+        const yf = 1 + ((y - 2050) / 50) * 0.85 * sspMult;
+        if (Math.abs(regObj.base * yf * protMult) >= 25) {
+          crossedYear = y;
+          break;
+        }
+      }
+      document.getElementById("dec-thresh-val").textContent = crossedYear ? `${crossedYear}` : t.decThreshAfter2200;
+      document.getElementById("dec-saved-val").innerHTML = `<bdi>+${savedMeters} m</bdi>`;
+
+      const list = document.getElementById("exposureList");
+      const assets = lang === "ar" ? regObj.assetsAr : regObj.assetsEn;
+      list.innerHTML = assets.map(a => `<li class="exposure-item">${a}</li>`).join("");
+
+      const tbody = document.getElementById("benchBody");
+      tbody.innerHTML = "";
+      REGIONS_DATA.forEach(r => {
+        const rName = (t.regions[r.id] || t.regions.all).name;
+        const rProj = Number((r.base * yearFactor * protMult).toFixed(2));
+        const rRate = (r.rate * sspMult * protMult).toFixed(3);
+        const absP = Math.abs(rProj);
+        const act = absP >= 35 ? t.actUrgent : absP >= 18 ? t.actShield : t.actMonitor;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${rName}</strong></td>
+          <td><bdi>${rRate} m/yr</bdi></td>
+          <td><bdi>${rProj} m</bdi> (${year})</td>
+          <td>${act}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function exportDecisionBrief() {
+      const t = getBundle();
+      const payload = {
+        timestamp: new Date().toISOString(),
+        language: lang,
+        region: activeRegion,
+        governorate: document.getElementById("govSelect").value || "all",
+        ssp: activeSsp,
+        year: Number(document.getElementById("yearSlider").value),
+        protectionPercent: Number(document.getElementById("protSlider").value),
+        projectedNetChangeMeters: document.getElementById("val-net-change").textContent,
+        compoundExposureIndex: document.getElementById("dec-comp-val").textContent,
+        alertThresholdYear: document.getElementById("dec-thresh-val").textContent,
+        simulatedRetreatAvoided: document.getElementById("dec-saved-val").textContent
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `egypt_shoreline_decision_brief_${payload.year}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("exportStatus").textContent = t.exportedMsg;
+    }
+
+    function renderRegionsGrid(yearFactor, protFactor) {
+      const t = getBundle();
+      const grid = document.getElementById("regionsGrid");
+      grid.innerHTML = "";
+      const yr = document.getElementById("yearSlider").value;
+
+      REGIONS_DATA.forEach(r => {
+        const val = (r.base * yearFactor * protFactor).toFixed(2);
+        const rText = t.regions[r.id] || t.regions.all;
+        const div = document.createElement("div");
+        div.className = "region-card" + (r.id === activeRegion ? " active" : "");
+        div.onclick = () => selectRegion(r.id);
+        div.innerHTML = `
+          <div class="region-top">
+            <div><div class="region-name">${rText.name}</div><div class="region-sub">${rText.sub}</div></div>
+            <svg width="120" height="36" viewBox="0 0 120 36" style="color:var(--gold);flex-shrink:0;">${r.svg}</svg>
+          </div>
+          <div class="region-val">${yr}: <bdi>${val} m</bdi></div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function renderCorrGrid() {
+      const box = document.getElementById("corrGrid");
+      box.innerHTML = "";
+      const labelsMap = CORR_LABELS[lang] || CORR_LABELS.en;
+      const c0 = document.createElement("div");
+      c0.className = "corr-cell corr-head"; c0.textContent = "r"; box.appendChild(c0);
+
+      CORR_KEYS.forEach(k => {
+        const h = document.createElement("div");
+        h.className = "corr-cell corr-head"; h.textContent = labelsMap[k] || k; box.appendChild(h);
+      });
+
+      CORR_VALS.forEach((row, i) => {
+        const rh = document.createElement("div");
+        rh.className = "corr-cell corr-head"; rh.textContent = labelsMap[CORR_KEYS[i]] || CORR_KEYS[i]; box.appendChild(rh);
+        row.forEach(v => {
+          const cell = document.createElement("div");
+          cell.className = "corr-cell";
+          const a = Math.min(0.88, 0.18 + Math.abs(v) * 0.65);
+          cell.style.background = v >= 0 ? `rgba(212, 175, 55, ${a.toFixed(2)})` : `rgba(239, 68, 68, ${a.toFixed(2)})`;
+          cell.style.color = "#ffffff";
+          cell.textContent = v.toFixed(2);
+          box.appendChild(cell);
+        });
+      });
+    }
+
+    function renderTexts() {
+      const t = getBundle();
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+
+      const isAr = lang === "ar";
+      const headerRow = document.getElementById("headerRow");
+      headerRow.classList.toggle("lang-ar", isAr);
+      headerRow.classList.toggle("lang-other", !isAr);
+
+      const flowBody = document.getElementById("flowBody");
+      flowBody.setAttribute("dir", t.dir);
+      flowBody.style.textAlign = t.dir === "rtl" ? "right" : "left";
+
+      document.getElementById("ui-title").textContent = t.title;
+      document.getElementById("ui-subtitle").textContent = t.subtitle;
+      document.getElementById("rmsdPill").textContent = t.rmsdPill;
+      document.getElementById("rmsdTinyNote").textContent = t.rmsdTinyNote;
+
+      document.getElementById("lbl-ai-rate").textContent = t.aiRateLbl;
+      document.getElementById("lbl-net-change").textContent = t.netChangeLbl;
+      document.getElementById("lbl-uncertainty").textContent = t.uncertaintyLbl;
+      document.getElementById("lbl-hazard").textContent = t.hazardLbl;
+
+      document.getElementById("step1-title").textContent = t.step1;
+      document.getElementById("btnScope").textContent = t.btnScope;
+      document.getElementById("transectSearch").placeholder = t.searchPh;
+      document.getElementById("opt-all-coast").textContent = t.optAllCoast;
+      document.getElementById("opt-nw").textContent = t.optNw;
+      document.getElementById("opt-delta").textContent = t.optDelta;
+      document.getElementById("opt-sinai").textContent = t.optSinai;
+      document.getElementById("opt-gov-placeholder").textContent = t.optGovPh;
+
+      Object.entries(t.govs).forEach(([k, lbl]) => {
+        const el = document.getElementById(`gov-${k}`);
+        if (el) el.textContent = lbl;
+      });
+
+      document.getElementById("step2-title").textContent = t.step2;
+      document.getElementById("tag-pess").textContent = t.pess;
+      document.getElementById("tag-mod").textContent = t.mod;
+      document.getElementById("tag-opt").textContent = t.opt;
+
+      document.getElementById("step3-title").textContent = t.step3;
+      document.getElementById("step4-title").textContent = t.step4;
+      document.getElementById("prot-note").textContent = t.protNote;
+
+      document.getElementById("btnModeBaseline").textContent = t.modeBaseline;
+      document.getElementById("btnModeShift").textContent = t.modeShift;
+
+      document.getElementById("exp-title").textContent = t.expTitle;
+      document.getElementById("exp-sub").textContent = t.expSub;
+      document.getElementById("cat-all").textContent = t.catAll;
+      document.getElementById("cat-sub").textContent = t.catSub;
+      document.getElementById("cat-topo").textContent = t.catTopo;
+      document.getElementById("cat-hydro").textContent = t.catHydro;
+      document.getElementById("cat-slr").textContent = t.catSlr;
+      document.getElementById("exp-sens-lbl").textContent = t.expSens;
+      document.getElementById("exp-pess-lbl").textContent = t.expPess;
+      document.getElementById("exp-opt-lbl").textContent = t.expOpt;
+      document.getElementById("exp-cur-lbl").textContent = t.expCur;
+
+      document.getElementById("card-pess-lbl").textContent = `SSP5-8.5 (${t.pess})`;
+      document.getElementById("card-mod-lbl").textContent = `SSP2-4.5 (${t.mod})`;
+      document.getElementById("card-opt-lbl").textContent = `SSP1-2.6 (${t.opt})`;
+      document.getElementById("corr-title").textContent = t.corrTitle;
+
+      document.getElementById("dec-title").textContent = t.decTitle;
+      document.getElementById("btnExportBrief").textContent = t.btnExportBrief;
+      document.getElementById("dec-comp-lbl").textContent = t.decCompLbl;
+      document.getElementById("dec-thresh-lbl").textContent = t.decThreshLbl;
+      document.getElementById("dec-saved-lbl").textContent = t.decSavedLbl;
+      document.getElementById("bench-title").textContent = t.benchTitle;
+      document.getElementById("bench-sub").textContent = t.benchSub;
+      document.getElementById("th-reg").textContent = t.thReg;
+      document.getElementById("th-rate").textContent = t.thRate;
+      document.getElementById("th-proj").textContent = t.thProj;
+      document.getElementById("th-act").textContent = t.thAct;
+    }
+
+    function updateDashboard() {
+      renderTexts();
+      const t = getBundle();
+      const year = Number(document.getElementById("yearSlider").value);
+      const prot = Number(document.getElementById("protSlider").value);
+      const search = document.getElementById("transectSearch").value.trim();
+
+      document.getElementById("yearVal").textContent = year;
+      document.getElementById("protVal").textContent = `${prot}%`;
+      document.getElementById("chartSubInfo").textContent = `${prot}% | ${year}`;
+
+      const regObj = REGIONS_DATA.find(r => r.id === activeRegion) || REGIONS_DATA[0];
+      const rText = t.regions[regObj.id] || t.regions.all;
+
+      const yearStep = (year - 2050) / 50;
+      const sspMult = activeSsp === "ssp585" ? 1.42 : activeSsp === "ssp126" ? 0.72 : 1.0;
+      const protMult = 1 - prot / 100;
+
+      const netChange = (regObj.base * (1 + yearStep * 0.85 * sspMult) * protMult).toFixed(2);
+      const aiRate = (regObj.rate * sspMult * protMult).toFixed(3);
+      const unc = (0.1952 * (1 + yearStep * 0.25)).toFixed(2);
+
+      document.getElementById("val-ai-rate").innerHTML = `<bdi>${aiRate} m/yr</bdi>`;
+      document.getElementById("val-net-change").innerHTML = `<bdi>${netChange} m</bdi>`;
+      document.getElementById("val-uncertainty").innerHTML = `<bdi>± ${unc} m</bdi>`;
+
+      const absNet = Math.abs(Number(netChange));
+      document.getElementById("val-hazard").textContent = absNet < 20 ? t.hazardMild : absNet < 45 ? t.hazardMod : t.hazardSev;
+
+      document.getElementById("chartMainTitle").textContent = search ? `${search} (1945–2200)` : `${rText.name} (1945–2200)`;
+      document.getElementById("card-pess-val").innerHTML = `<bdi>${(regObj.base * 1.42 * protMult).toFixed(2)} m</bdi> (${year})`;
+      document.getElementById("card-mod-val").innerHTML = `<bdi>${(regObj.base * 1.00 * protMult).toFixed(2)} m</bdi> (${year})`;
+      document.getElementById("card-opt-val").innerHTML = `<bdi>${(regObj.base * 0.72 * protMult).toFixed(2)} m</bdi> (${year})`;
+
+      renderRegionsGrid(1 + yearStep * 0.85 * sspMult, protMult);
+      renderDecisionAndComparison(regObj, sspMult, protMult, year);
+      renderExplorer();
+      renderCorrGrid();
+
+      const years = ["1945", "1975", "2005", "2015", "2025", "2050", "2100", "2150", "2200"];
+      const stepScale = Math.abs(regObj.base) * 1.35 * protMult;
+
+      let histSeries, optSeries, modSeries, pessSeries, yAxisLabel;
+      if (chartMode === "baseline") {
+        yAxisLabel = t.yBaseline;
+        const base2025 = 235;
+        histSeries = [275, 258, 244, 240, base2025, null, null, null, null];
+        optSeries = [null, null, null, null, base2025, Number((base2025 - stepScale * 0.55).toFixed(1)), Number((base2025 - stepScale * 1.25).toFixed(1)), Number((base2025 - stepScale * 2.05).toFixed(1)), Number((base2025 - stepScale * 2.95).toFixed(1))];
+        modSeries = [null, null, null, null, base2025, Number((base2025 - stepScale * 0.80).toFixed(1)), Number((base2025 - stepScale * 1.85).toFixed(1)), Number((base2025 - stepScale * 3.10).toFixed(1)), Number((base2025 - stepScale * 4.55).toFixed(1))];
+        pessSeries = [null, null, null, null, base2025, Number((base2025 - stepScale * 1.15).toFixed(1)), Number((base2025 - stepScale * 2.75).toFixed(1)), Number((base2025 - stepScale * 4.70).toFixed(1)), Number((base2025 - stepScale * 6.90).toFixed(1))];
+      } else {
+        yAxisLabel = t.yShift;
+        histSeries = [-29.1, -21.4, -12.6, -5.8, 0, null, null, null, null];
+        optSeries = [null, null, null, null, 0, Number((-stepScale * 0.55).toFixed(1)), Number((-stepScale * 1.25).toFixed(1)), Number((-stepScale * 2.05).toFixed(1)), Number((-stepScale * 2.95).toFixed(1))];
+        modSeries = [null, null, null, null, 0, Number((-stepScale * 0.80).toFixed(1)), Number((-stepScale * 1.85).toFixed(1)), Number((-stepScale * 3.10).toFixed(1)), Number((-stepScale * 4.55).toFixed(1))];
+        pessSeries = [null, null, null, null, 0, Number((-stepScale * 1.15).toFixed(1)), Number((-stepScale * 2.75).toFixed(1)), Number((-stepScale * 4.70).toFixed(1)), Number((-stepScale * 6.90).toFixed(1))];
+      }
+
+      const styles = getComputedStyle(document.documentElement);
+      const gridColor = styles.getPropertyValue("--chart-grid").trim();
+      const tickColor = styles.getPropertyValue("--chart-tick").trim();
+      const legendColor = styles.getPropertyValue("--chart-legend").trim();
+
+      const ctx = document.getElementById("shoreChart").getContext("2d");
+      if (chartObj) chartObj.destroy();
+      chartObj = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: years,
+          datasets: [
+            { label: t.histLabel, data: histSeries, borderColor: "#cbd5e1", backgroundColor: "rgba(203,213,225,0.12)", borderWidth: 2.5, tension: 0.38, pointRadius: 4, pointHoverRadius: 6, fill: false },
+            { label: `SSP1-2.6 (${t.opt})`, data: optSeries, borderColor: "#22c55e", backgroundColor: "rgba(34,197,94,0.10)", borderWidth: 2.4, borderDash: [6, 4], tension: 0.38, pointRadius: 4, pointHoverRadius: 6 },
+            { label: `SSP2-4.5 (${t.mod})`, data: modSeries, borderColor: "#eab308", backgroundColor: "rgba(234,179,8,0.12)", borderWidth: 2.6, borderDash: [3, 3], tension: 0.38, pointRadius: 4, pointHoverRadius: 6 },
+            { label: `SSP5-8.5 (${t.pess})`, data: pessSeries, borderColor: "#ef4444", backgroundColor: "rgba(239,68,68,0.12)", borderWidth: 2.6, tension: 0.38, pointRadius: 4, pointHoverRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+          plugins: { legend: { labels: { color: legendColor, usePointStyle: true, pointStyle: "circle", padding: 16, font: { size: 11.5, weight: "600" } } } },
+          scales: {
+            x: { ticks: { color: tickColor, font: { size: 11 } }, grid: { color: gridColor } },
+            y: { title: { display: true, text: yAxisLabel, color: tickColor, font: { size: 11.5, weight: "600" } }, ticks: { color: tickColor, font: { size: 11 } }, grid: { color: gridColor } }
+          }
+        }
+      });
+    }
+
+    document.getElementById("themeBtn").addEventListener("click", toggleTheme);
+    populateVarSelect();
+    updateDashboard();
+  </script>
+</body>
+</html>
